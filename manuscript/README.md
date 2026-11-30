@@ -36,8 +36,11 @@ Needs R (tidyverse, lme4, lmerTest, BayesFactor, patchwork) and TeX Live with
 
 - Title page, abstract (draft), General Method, and each study's Method and
   Results with figures and tables, written out in full.
-- Introduction and General Discussion are **drafting notes** (blue bullets) for
-  Omar to turn into prose.
+- Introduction and General Discussion are prose drafts, with unresolved reference
+  and analysis checks marked in blue.
+- The voice revision follows the thesis and the single-author Pérez (2021) paper.
+  [Prose style notes](prose_style_notes.md) record the source analysis, editing
+  decisions, and checks that preserved the existing results.
 - `fig_trajectory_s345.pdf` (pleasure by trajectory, Studies 3–5) is generated
   but not placed in the text; Table 9 covers the same result.
 

@@ -44,6 +44,9 @@ stopifnot(all(raw$studyId == "study4"))  # never mix with Study 1, 2, or 3
 
 cond_levels <- c("CW", "NW", "NM", "CL")
 traj_levels <- c("catch-up", "fall-back", "stable")
+stake_decile_bin <- \(x) pmax(
+  0, pmin(90, ceiling(100 * x / 10) * 10 - 10)
+)
 
 # ---- exclusions (same rule as Study 3; no prereg yet for Study 4) --------
 by_pid <- raw |>
@@ -97,7 +100,7 @@ stake_stats <- df |> summarise(
   p90 = round(100 * quantile(betStakePct, .90), 1)
 )
 stake_histogram <- df |>
-  mutate(decile = pmin(90, floor(betStakePct * 100 / 10) * 10)) |>
+  mutate(decile = stake_decile_bin(betStakePct)) |>
   count(decile) |>
   mutate(bucket = sprintf("%d-%d%%", decile, decile + 10),
          pct_of_trials = round(100 * n / sum(n), 1)) |>
@@ -156,6 +159,111 @@ nm_cl_bet <- lag1 |> filter(prev_condition %in% c("NM", "CL")) |>
   filter(!is.na(NM), !is.na(CL)) |>
   mutate(diff = NM - CL)
 
+# Distribution of the next-race bet, split by what happened on the previous
+# race. Use explicit decile bins so that exact 0% and 100% bets stay in the
+# first and last bins, respectively.
+condition_labels <- c(
+  CW = "clear win", NW = "narrow win", NM = "near miss", CL = "clear loss"
+)
+condition_colours <- c(
+  CW = "#009E73", NW = "#56B4E9", NM = "#E69F00", CL = "#D55E00"
+)
+
+bet_distribution <- lag1 |>
+  mutate(
+    prev_condition = factor(prev_condition, levels = cond_levels),
+    stake_decile = stake_decile_bin(betStakePct)
+  ) |>
+  count(prev_condition, stake_decile, name = "n_trials")
+
+# Mean PGSI among the unique participants represented in each bar. A person
+# counts once per bar even if they contributed several trials to that bar.
+bet_bar_pgsi <- lag1 |>
+  mutate(
+    prev_condition = factor(prev_condition, levels = cond_levels),
+    stake_decile = stake_decile_bin(betStakePct)
+  ) |>
+  distinct(prev_condition, stake_decile, prolificPID, pgsi_total) |>
+  group_by(prev_condition, stake_decile) |>
+  summarise(
+    n_participants = n(),
+    mean_pgsi = mean(pgsi_total),
+    .groups = "drop"
+  )
+
+bet_distribution <- bet_distribution |>
+  left_join(bet_bar_pgsi, by = c("prev_condition", "stake_decile"))
+
+write_csv(
+  bet_distribution |>
+    mutate(
+      condition = recode(as.character(prev_condition), !!!condition_labels),
+      stake_bucket = sprintf("%d-%d%%", stake_decile, stake_decile + 10),
+      mean_pgsi = round(mean_pgsi, 2)
+    ) |>
+    select(condition, stake_bucket, n_trials, n_participants, mean_pgsi),
+  file.path(out_dir, sprintf("study4_bet_distribution_pgsi_n%d.csv", N))
+)
+
+bet_means <- lag1 |>
+  mutate(prev_condition = factor(prev_condition, levels = cond_levels)) |>
+  group_by(prev_condition) |>
+  summarise(
+    mean_stake_pct = 100 * mean(betStakePct),
+    label = sprintf("mean %.0f%%", mean_stake_pct),
+    .groups = "drop"
+  )
+
+study4_bet_distribution <- ggplot(
+  bet_distribution,
+  aes(x = stake_decile + 5, y = n_trials, fill = prev_condition)
+) +
+  geom_col(width = 9.8, colour = "white", linewidth = 0.3) +
+  geom_vline(
+    data = bet_means, aes(xintercept = mean_stake_pct),
+    linetype = "dashed", colour = "#3B3B3B", linewidth = 0.7,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    aes(label = sprintf("%.1f", mean_pgsi)),
+    vjust = -0.35, colour = "#3B3B3B", size = 2.8
+  ) +
+  geom_text(
+    data = bet_means,
+    aes(x = mean_stake_pct + 1, y = Inf, label = label),
+    hjust = 0, vjust = 1.1, colour = "#3B3B3B", size = 3.5,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(
+    vars(prev_condition), ncol = 2,
+    labeller = as_labeller(condition_labels)
+  ) +
+  scale_fill_manual(values = condition_colours, guide = "none") +
+  scale_x_continuous(
+    breaks = seq(0, 100, 25), limits = c(0, 100),
+    expand = expansion(mult = c(0, 0))
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
+  labs(
+    title = sprintf(
+      "Study 4 (n=%d): next-race bet size, by what happened on the previous race",
+      N
+    ),
+    subtitle = "Numbers above bars are mean PGSI (each participant counted once per bar)",
+    x = "% of balance staked", y = "trials"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(colour = "#4D4D4D")
+  )
+
+ggsave(
+  file.path(out_dir, "study4_bet_distribution.png"),
+  study4_bet_distribution,
+  width = 8, height = 6, dpi = 150
+)
+
 # ---- write it all out -----------------------------------------------------
 sink(file.path(out_dir, "study4_stats.txt"))
 cat("Greyhound Study 4 (bet size, slider) - UNREGISTERED PILOT, N =", N, "of", nrow(by_pid), "collected\n")
@@ -191,4 +299,4 @@ cat("pilot - the point is to look at stake usage and effect DIRECTION before wri
 cat("the confirmatory pre-registration, not to report p-values from a small, growing N.\n")
 sink()
 
-message(sprintf("saved study4_combined_n%d.csv, study4_lag1_n%d.csv, study4_exclusions.csv, study4_stats.txt to %s/", N, N, out_dir))
+message(sprintf("saved study4_combined_n%d.csv, study4_lag1_n%d.csv, study4_exclusions.csv, study4_bet_distribution.png, study4_bet_distribution_pgsi_n%d.csv, study4_stats.txt to %s/", N, N, N, out_dir))
