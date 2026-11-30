@@ -1,0 +1,163 @@
+% =============================================================================
+\section{General Method}
+% =============================================================================
+
+\subsection{Participants}
+Participants were recruited through the Prolific platform and performed the task on a desktop computer. The task was programmed in JavaScript and hosted on Pavlovia. Participants received a completion fee of \pounds2.00 together with a bonus that is described for each study. In order to prevent carry-over effects between studies, participants who had taken part in one study were excluded from recruitment in subsequent studies. Across studies, the median time from the beginning of the session to the end of the last race ranged from \res{dur-min} to \res{dur-max} min, after which participants completed the PGSI. All participants gave informed consent and the studies were approved by the Ethics and Biosafety Committee for Research of the Faculty of Physical and Mathematical Sciences, Universidad de Chile (Certification No.~025, May 19, 2026). The number of completed sessions, exclusions, and participants included in the analyses of each study is shown in Table~\ref{tab:exclusions}.
+
+\subsection{Stimuli}
+The stimuli were 23 greyhound races videos from 2013 in the United Kingdom, with five or six dogs in each race. In 12 of these races the winner and the runner-up crossed the finish line close together and were classified as \emph{close} races, whereas the remaining 11 were classified as \emph{clear} races. The close races were further divided according to the trajectory of the runner-up during the final stage of the race. In a \emph{catch-up} race the runner-up was gaining on the winner but ran out of track, whereas in a \emph{fall-back} race it had been leading and was passed before the finish; in a \emph{stable} race, the gap between the two dogs did not change. Four races were used for each trajectory. The races were independently classified by three raters, with the final classification determined by majority vote; ties were resolved by a fourth rater. \draftnote{(TODO: the 2013 rating sheet shows no majority for races 3, 20, and 31 and an inconsistent record for race 16; check this description against the coding records.)}
+
+\subsection{Task}
+Each session comprised 20 trials (Figure~\ref{fig:procedure}). At the beginning of each trial, participants were shown a race card and asked to back a dog by clicking on its name. The chosen name was then assigned to the trap required by the condition, and participants were told which trap and jacket color to follow (e.g., ``[Name] will run from Trap 3, wearing the blue jacket''). This procedure allowed participants to choose a dog while keeping the outcome of the race under experimental control. Participants then rated how confident they were that their dog would win, watched the race, and were shown the result, after which they rated how pleased they were with the outcome, how lucky they felt, and how much they wanted to play the next race (motivation). All four ratings were given on sliders ranging from 0 to 100. In the studies that included betting, participants chose their stake after rating their confidence and before watching the race (see Study 3).
+
+The outcome for the chosen dog fell into one of four conditions. In a clear race, following the winner produced a \emph{clear win} (CW), whereas following a dog that finished well back produced a \emph{clear loss} (CL). In a close race, following the winner produced a \emph{narrow win} (NW) and following the runner-up a \emph{near miss} (NM), such that the same close race could produce a narrow win for one participant and a near miss for another. By varying only the trap that participants followed, this arrangement held the race footage constant across the sample, thereby varying whether the backed dog won or lost independently of the video stimulus.
+
+\begin{figure}[htbp]
+\caption{Trial Sequence and Race Outcomes}
+\label{fig:procedure}
+\includegraphics[width=\linewidth]{figures/fig1_procedure.pdf}
+\figurenote{(A) Events in each trial. The stake was chosen only in the studies, or the Study 5 group, in which betting was available. (B) The four outcomes. The same close race produced a narrow win or a near miss depending on the trap the participant followed.}
+\end{figure}
+
+\subsection{Measures}
+Confidence was measured with the question ``How confident are you that your dog will win?''. Since this question preceded the race, confidence should not differ according to the outcome assigned to the trial, and it therefore provided a check on whether participants could anticipate that outcome. The post-race questions were ``How pleased were you with the outcome of this race?'', ``How lucky did you feel in that race?'', and ``Right now, how much do you want to play the next race?''. Each slider started at a random position on every trial and had to be moved before the participant could continue. After the final race, participants completed the nine-item Problem Gambling Severity Index \parencite[PGSI;][]{ferriswynne2001}. Given that the scores were heavily skewed, with around half of the participants in each study scoring zero (Table~S1 in the Supplementary Materials), they were not analyzed.
+
+\subsection{Data Quality and Exclusions}
+Two trials in each session included an instructed-response item that asked participants to move a slider to a specified value. From Study 2 onwards, an outcome check was also given after two of the races, before the result screen appeared, in which participants reported the finishing position of their dog by choosing 1st, 2nd, 3rd, or did not win. A participant was excluded for failing to complete all 20 races, failing either type of check, or giving the same response on every trial for any of the four ratings. From Study 2 onwards, participants whose median time to complete the post-race ratings was below 2 s were also excluded. Recorded consent was required in Studies 3 to 5, and Study 5 additionally required that the group assignment remained the same throughout the session. As shown in Table~\ref{tab:exclusions}, most exclusions resulted from failure on the outcome check.
+
+\begin{table}[htbp]
+\caption{Completed Sessions, Exclusions, and Analyzed Participants}
+\label{tab:exclusions}
+\input{tables/tab_exclusions}
+\par\smallskip{\small\textit{Note.} Exclusion criteria overlap, so the reasons do not sum to the total.
+-- = criterion not used in that study.}
+\end{table}
+
+\subsection{Statistical Analysis}
+Statistical analyses were performed using R \parencite[version 4.6.0;][]{rcore2026}. To assess the near-miss effect, the mean rating after near misses was compared with the mean rating after clear losses for each participant using a paired $t$ test, and effect sizes are reported as $d_z$. Bayes factors were calculated with a JZS prior ($r = .707$) using the BayesFactor package; BF$_{10}$ expresses the evidence for a difference, whereas BF$_{01} = 1/\text{BF}_{10}$ expresses the evidence for the null hypothesis of no difference between means. For the trajectory analysis, a separate linear mixed model was fitted to each rating on near-miss trials, with trajectory as a fixed effect and a random intercept for participants, using the lme4 and lmerTest packages with Satterthwaite degrees of freedom.
+
+The comparison between the stakes placed after losses and after wins, which was not planned, used a linear mixed model of the proportion staked, with the previous outcome and the logarithm of the balance as predictors and a random intercept and slope for participants. Error bars indicate 95\% within-subject confidence intervals, calculated following the method proposed by \textcite{morey2008}, for comparisons within participants, and 95\% between-subject confidence intervals for comparisons between groups.
+
+% =============================================================================
+\section{Study 1}
+% =============================================================================
+Study 1, which was not preregistered, examined whether the near-miss effect could be obtained with real race footage, in which participants could follow the development of the outcome before seeing the final result.
+
+\subsection{Method}
+\textit{Participants.} The session was completed by \res{s1-collected} participants, of whom \res{s1-excluded} were excluded according to the criteria described above (Table~\ref{tab:exclusions}). The final sample comprised \res{s1-analysed} participants.
+
+\textit{Design.} Participants experienced five races of each outcome (CW, NW, NM, CL), presented in a random order with two constraints that were retained in all subsequent studies: the first race was always a win, and the same outcome could not occur on three consecutive trials. Whether a close race served as a narrow win or a near miss was determined at random for each participant, so that the two roles were not exactly balanced across the sample. The result screen reported the finishing position of the dog, using ``unplaced'' for a dog that finished outside the first three, and there was no outcome check in this study. Participants received a fixed bonus of \pounds2.00.
+
+\subsection{Results}
+Participants reported greater pleasure, luck, and motivation after near misses than after clear losses (Figure~\ref{fig:nmeffect}, Table~\ref{tab:nmsummary}); for motivation, \res{s1-motivation-stat}. Motivation after a near miss remained lower than after a narrow win in the same close races, \res{s1-NWvNM-stat}, so that it lay between the ratings given after a win and after a clear loss, whereas pre-race confidence did not differ between near misses and clear losses, \res{s1-confidence-stat}. The mean ratings after each outcome in each study are shown in Figures~S1 to S5 of the Supplementary Materials.
+
+\begin{figure}[htbp]
+\caption{The Near-Miss Effect in Each Study}
+\label{fig:nmeffect}
+\includegraphics[width=\linewidth]{figures/fig2_near_miss_effect.pdf}
+\figurenote{Mean difference between the ratings given after near misses and after clear losses, with 95\% confidence intervals of the paired difference. Confidence was rated before the race. The two groups of Study 5 are shown separately.}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Near Miss Minus Clear Loss on the Post-Race Ratings}
+\label{tab:nmsummary}
+\resizebox{\linewidth}{!}{\input{tables/tab_nm_summary}}
+\par\smallskip{\small\textit{Note.} Diff. = mean difference on the 0--100 scale, with 95\% confidence interval. Paired $t$ tests; BF$_{10}$ = JZS Bayes factor for a difference. Full tables for each study are given in the Supplementary Materials.}
+\end{table}
+
+% =============================================================================
+\section{Study 2}
+% =============================================================================
+Study 2 sought to replicate the near-miss effect under a preregistered design (AsPredicted \#303750) and to determine whether the trajectory of the near miss affected the ratings. To this end, the random allocation of races to conditions used in Study 1 was replaced by a counterbalanced design in which trajectory was manipulated within participants.
+
+\subsection{Method}
+\textit{Participants.} The preregistration specified a sample of 100 participants after exclusions. Of the \res{s2-collected} completed sessions, \res{s2-excluded} (\res{s2-pctexcl}\%) were excluded, mainly because of failure on the outcome check, giving a final sample of \res{s2-analysed} participants.
+
+\textit{Design.} The 20 trials comprised four clear wins, four clear losses, six narrow wins, and six near misses, such that each participant experienced two narrow wins and two near misses of each trajectory. The role of each close race was rotated across participants, so that each race served equally often as a narrow win and as a near miss across the sample without the same race being presented twice to any participant. A number of other changes were made to the procedure: the clips ended at the finish line, dog names were not repeated across races, and losses were reported with the message ``Your dog did not win''. In addition, the luck question was changed to ``How lucky did you feel in that race?'', and the outcome check was introduced. As in Study 1, participants received a fixed bonus of \pounds2.00.
+
+\textit{Hypotheses.} Near misses were predicted to increase the motivation to play relative to clear losses, and the size of this effect was predicted to depend on the trajectory of the near miss. The planned comparisons tested catch-up against fall-back and catch-up against stable trajectories for motivation, pleasure, and luck, whereas analyses involving PGSI scores were specified as exploratory in the preregistration.
+
+\subsection{Results}
+\textit{Near-miss effect.} The near-miss effect observed in Study 1 was replicated on the three post-race ratings (Figure~\ref{fig:nmeffect}, Table~\ref{tab:nmsummary}). Confirming the preregistered prediction, motivation after a near miss exceeded that after a clear loss by \res{s2-motivation-diff} points, \res{s2-motivation-stat}, whereas confidence did not differ between these outcomes, \res{s2-confidence-stat}, BF$_{01}$ = \res{s2-confidence-BF01}. Given that the same was true in every study (Figure~\ref{fig:nmeffect}), this check is not reported further.
+
+\textit{Trajectory.} The trajectory of the near miss affected pleasure, \res{s2-traj-pleased-omni}, in that ratings were higher after a catch-up near miss (\textit{M} = \res{s2-traj-pleased-cu}) than after a fall-back (\textit{M} = \res{s2-traj-pleased-fb}), \res{s2-traj-pleased-cufb}, or a stable near miss (\textit{M} = \res{s2-traj-pleased-st}), \res{s2-traj-pleased-cust}. By contrast, neither planned comparison was significant for motivation or luck, and trajectory had no detectable effect on any rating in Studies 3 to 5 (Supplementary Materials, Section S3).
+
+
+% =============================================================================
+\section{Study 3}
+% =============================================================================
+The first two studies established a near-miss effect on self-report, but it remained unclear whether the same outcomes would affect a subsequent financial decision. Study 3, which was not preregistered, examined this question by allowing participants to stake part of their balance on each race and comparing the stakes placed after near misses with those placed after clear losses.
+
+\subsection{Method}
+\textit{Participants.} A total of \res{s3-collected} participants completed the session. After excluding \res{s3-excluded}, the final sample comprised \res{s3-analysed} participants, which met the target for this study.
+
+\textit{Design and betting.} The race stimuli, trajectories, number of trials, and rotation of roles were the same as in Study 2. Participants began the session with 100 points and, on each trial, after rating their confidence, chose to bet 5\%, 25\%, 50\%, 75\%, or 95\% of their current balance, using options based on the Cambridge Gambling Task \parencite{rogers1999}. A win returned the stake plus an equal amount, whereas a loss removed the stake from the balance, subject to a minimum balance of 20 points. The result screen displayed the points won or lost together with the updated balance. Participants were told that their bonus depended on their final balance, and it was calculated as \pounds0.50 + \pounds1.50 $\times \min(\text{final balance}/100, 1)$, giving a range of \pounds0.80 to \pounds2.00. The design assigned a win to the chosen dog on 10 of the 20 trials, so that a constant stake in points would have produced no net gain over the session. The outcomes of successive races, however, were not independent, in that the first race was always a win and, because the number of wins was fixed, a race was more likely to be won after a loss (\res{pwin-after-loss}) than after a win (\res{pwin-after-win}). Moreover, the minimum balance limited the cost of a loss, and the bonus did not increase above the starting balance of 100 points, so that betting could lower the bonus but could not raise it above its initial value (Supplementary Materials, Section S4).
+
+\textit{Measure.} The proportion of the balance staked on the following race was used as the behavioral measure of whether a near miss affected betting, so that stakes placed after near misses could be compared with those placed after clear losses.
+
+\subsection{Results}
+\textit{Ratings.} The near-miss effect remained evident when betting was introduced, in that participants reported greater pleasure, luck, and motivation after near misses than after clear losses (Table~\ref{tab:nmsummary}); for motivation, \res{s3-motivation-stat}.
+
+\textit{Stakes.} Most bets were placed on the two lowest options, which together accounted for \res{s3-twolowest}\% of all bets. In spite of the effect on self-report, there was no detectable difference between the stake placed after a near miss (\textit{M} = \res{s3-bet-NM}\%) and that placed after a clear loss (\textit{M} = \res{s3-bet-CL}\%), \res{s3-bet-stat}, and the Bayes factor favored the null hypothesis, BF$_{01}$ = \res{s3-bet-BF01} (Figure~\ref{fig:stakes}). Given that bets were concentrated on the lowest options, the absence of a near-miss effect on stakes may have been a consequence of the discrete scale, a possibility that Study 4 was designed to test.
+
+\begin{figure}[htbp]
+\caption{Stake on the Next Race by the Outcome of the Previous Race}
+\label{fig:stakes}
+\includegraphics[width=\linewidth]{figures/fig3_next_stake.pdf}
+\figurenote{Mean stake, as a percentage of the current balance, placed on the race that followed each outcome. Error bars are 95\% within-subject confidence intervals. Study 3 used five fixed options and Studies 4 and 5 a continuous slider.}
+\end{figure}
+
+% =============================================================================
+\section{Study 4}
+% =============================================================================
+If the discrete options used in Study 3 constrained participants' bets, replacing them with a continuous scale should provide a more sensitive measure of differences between outcomes. Study 4, which was not preregistered, tested this possibility.
+
+\subsection{Method}
+\textit{Participants.} The target was 40 participants after exclusions. The task was completed by \res{s4-collected} participants, of whom \res{s4-excluded} were excluded, leaving \res{s4-analysed} participants for the analysis.
+
+\textit{Design.} All aspects of Study 3 were retained except for the method of choosing a stake. Participants answered the question ``How much do you want to bet?'' by moving a slider from 0\% to 100\% of their current balance, which started at a random position on each trial and showed the corresponding number of points as it was moved.
+
+\subsection{Results}
+\textit{Ratings.} Near misses produced higher pleasure and luck ratings than clear losses (Table~\ref{tab:nmsummary}). Motivation showed a smaller difference in the same direction, but this difference was not significant, \res{s4-motivation-stat}, and the Bayes factor did not favor either hypothesis.
+
+\textit{Stakes.} Participants used the full range of the continuous scale, although most bets remained at the lower end, with \res{s4-stakeLE25}\% of bets for 25\% of the balance or less. As in Study 3, there was no detectable difference between the stakes placed after near misses (\textit{M} = \res{s4-bet-NM}\%) and after clear losses (\textit{M} = \res{s4-bet-CL}\%), \res{s4-bet-stat}, BF$_{01}$ = \res{s4-bet-BF01} (Figure~\ref{fig:stakes}), and the same conclusion was reached with a Wilcoxon signed-rank test and with logit-transformed stakes (Supplementary Materials, Section S4).
+
+% =============================================================================
+\section{Confidence Across Studies}
+% =============================================================================
+Although confidence did not differ between near misses and clear losses within any of the studies, a comparison across studies suggested a different effect. Confidence was lower in the two studies in which participants could bet, with means of \res{s1-confM} and \res{s2-confM} in Studies 1 and 2 compared with \res{s3-confM} and \res{s4-confM} in Studies 3 and 4 (Figure~S6 in the Supplementary Materials). Pooling participants across studies yielded lower confidence with betting (\textit{M} = \res{cross-M34}, \textit{n} = \res{cross-n34}) than without betting (\textit{M} = \res{cross-M12}, \textit{n} = \res{cross-n12}), \res{cross-stat}. Given that other aspects of the procedure also changed between studies, this comparison cannot establish that betting produced the difference. It does, however, provide a basis for testing the hypothesis that the availability of betting lowers confidence, a prediction that Study 5 tested by assigning participants at random to sessions with or without betting.
+
+% =============================================================================
+\section{Study 5}
+% =============================================================================
+The aim of Study 5 was to determine whether the lower confidence observed in Studies 3 and 4 could be attributed to the availability of betting. Since the direction of the effect was specified before the data were collected, on the basis of the comparison across studies, the primary test was one-tailed.
+
+\subsection{Method}
+\textit{Participants.} The target was 60 participants per group. There were \res{s5-collected} completed sessions, \res{s5-assigned-bet} in the betting group and \res{s5-assigned-nobet} in the no-betting group. After excluding \res{s5-excluded} participants, the samples available for analysis comprised \res{s5-nbet} and \res{s5-nnobet} participants, respectively. The exclusion rates were similar between groups (\res{s5-excl-bet}\% vs.\ \res{s5-excl-nobet}\%), \res{s5-excl-chisq}.
+
+\textit{Design.} The race stimuli, number of trials, rotation of roles, and ratings were the same as in Study 4. Before the consent screen appeared, each participant was assigned with equal probability to a \emph{betting} or a \emph{no-betting} group, and this assignment was maintained throughout the session. Participants in the betting group chose a stake on every race using the continuous slider introduced in Study 4 after giving their confidence rating, and could see their balance throughout the task, whereas those in the no-betting group were neither offered a bet nor shown a balance. Instructions, consent forms, and payment information were adapted to the group assignment, and the remaining aspects of the task were identical between groups. Bonuses in the betting group were calculated as in Studies 3 and 4. After data collection, bonuses for the no-betting group were matched to the distribution obtained in the betting group, so that the expected payment was equated between groups. Given that confidence was rated before the bet on each trial, a difference in confidence between groups could not be a response to the stake placed on that particular race.
+
+\textit{Primary outcome.} Each participant's confidence ratings were averaged across the 20 races, and these means were compared between groups with a one-tailed Welch $t$ test. A directional Bayes factor (BF$_{-0}$) was used to quantify the evidence for lower confidence in the betting group relative to the null hypothesis. The remaining analyses of Study 5 were exploratory.
+
+\subsection{Results}
+\textit{Betting availability and confidence.} Confirming the prediction, confidence that the chosen dog would win was lower in the betting group (\textit{M} = \res{s5-betM}, \textit{SD} = \res{s5-betSD}) than in the no-betting group (\textit{M} = \res{s5-nobetM}, \textit{SD} = \res{s5-nobetSD}), \res{s5-stat} (Figure~\ref{fig:confbet}). The difference remained significant with a two-tailed test, $p \res{s5-p2}$, and with a one-tailed Mann--Whitney test, $p \res{s5-wilcox-p}$, and its size ($d = \res{s5-d}$) was close to the estimate obtained across studies ($d = \res{cross-d}$).
+
+\begin{figure}[htbp]
+\caption{Study 5: Betting Availability and Confidence}
+\label{fig:confbet}
+\includegraphics[width=.5\linewidth]{figures/fig4_confidence_betting.pdf}
+\figurenote{Colored points are the mean confidence of each participant across the 20 races, and black points are group means with 95\% confidence intervals (\textit{n} = \res{s5-nbet} in the betting group and \res{s5-nnobet} in the no-betting group).}
+\end{figure}
+
+\textit{Betting and the size of the near-miss effect.} Both groups showed a near-miss effect on the three post-race ratings (Table~\ref{tab:nmsummary}), but its size depended on the availability of betting. Comparing the difference between near-miss and clear-loss ratings between groups revealed a smaller effect with betting on motivation, \res{s5-inter-motivation-bet} vs.\ \res{s5-inter-motivation-nobet} points, \res{s5-inter-motivation}; pleasure, \res{s5-inter-pleased-bet} vs.\ \res{s5-inter-pleased-nobet} points, \res{s5-inter-pleased}; and luck, \res{s5-inter-luck-bet} vs.\ \res{s5-inter-luck-nobet} points, \res{s5-inter-luck} (Figure~\ref{fig:atten}). Betting lowered the ratings after near misses considerably more than those after the other outcomes, so that the attenuated effect cannot be attributed to a floor effect on clear-loss ratings. For pleasure, for example, the near-miss means were \res{s5-betting-pleased-NM} with betting and \res{s5-nobetting-pleased-NM} without it, a difference of \res{s5-grp-ple-NM} points, whereas the differences after wins and clear losses ranged from \res{s5-grp-ple-oth-min} to \res{s5-grp-ple-oth-max} points; for motivation, which was lower with betting after every outcome, the difference was \res{s5-grp-mot-NM} points after near misses and between \res{s5-grp-mot-oth-min} and \res{s5-grp-mot-oth-max} points after the other outcomes. Having placed a bet thus brought the ratings after a near miss closer to those after a clear loss.
+
+\begin{figure}[htbp]
+\caption{Study 5: Post-Race Ratings by Outcome and Group}
+\label{fig:atten}
+\includegraphics[width=\linewidth]{figures/fig5_attenuation.pdf}
+\figurenote{(A) Mean ratings after each outcome in each group. (B) Mean difference between near-miss and clear-loss ratings in each group. Error bars are 95\% between-subject confidence intervals, which are appropriate for the comparison between groups.}
+\end{figure}
+
+\textit{Stakes.} In the betting group, there was again no detectable difference between the stake placed after a near miss (\textit{M} = \res{s5-bet-NM}\%) and after a clear loss (\textit{M} = \res{s5-bet-CL}\%), \res{s5-bet-stat}, although the Bayes factor provided only weak evidence for the null hypothesis, BF$_{01}$ = \res{s5-bet-BF01} (Figure~\ref{fig:stakes}). As in Study 3, participants bet a larger proportion of their balance after losses than after wins, \res{s5-lw-pct-stat}, but this difference was reversed when stakes were expressed in points, \res{s5-lw-pts-stat}, and the same reversal was observed in Studies 3 and 4. Given that a loss reduces the balance, a higher proportion can arise without any increase in the amount risked, and when the balance was included in a model pooling Studies 3 to 5, the previous loss had no detectable effect on the proportion staked, $b$ = \res{lw-model} (Supplementary Materials, Section S4).
+

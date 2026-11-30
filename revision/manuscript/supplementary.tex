@@ -1,0 +1,192 @@
+\documentclass[man,floatsintext,donotrepeattitle]{apa7}
+\usepackage[american]{babel}
+\usepackage{csquotes}
+\usepackage[style=apa,sortcites=true,sorting=nyt,backend=biber]{biblatex}
+\DeclareLanguageMapping{american}{american-apa}
+\addbibresource{references.bib}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\input{numbers}
+\input{numbers_revision}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{S\arabic{section}}
+\setcounter{secnumdepth}{1}
+\title{Supplementary Materials: Almost Winning a Race: Near Misses, Betting, and Confidence in Greyhound Racing}
+\shorttitle{SUPPLEMENTARY MATERIALS}
+\authorsnames{Omar David Perez, Steve Sharman, Mike Aitken, Kate Champion, Luke Clark}
+\authorsaffiliations{{}}
+\begin{document}
+\maketitle
+
+All analyses reported here were run on the trial-level data with the scripts in \texttt{revision/R}, and all numbers are generated from those scripts. Unless otherwise specified, the sample is the one analyzed in the main text. Analyses not described as preregistered are exploratory.
+
+% ---------------------------------------------------------------------------
+\section{PGSI Scores}
+Table~\ref{tab:s-pgsi} shows the distribution of PGSI scores in each study. PGSI was completed after the final race; given that the scores were heavily skewed, they were not analyzed.
+
+\begin{table}[htbp]
+\caption{Problem Gambling Severity Index (PGSI) Scores of Analyzed Participants}
+\label{tab:s-pgsi}
+\resizebox{\linewidth}{!}{\input{tables/tab_pgsi}}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Ratings by Outcome in Each Study}
+Figures~\ref{fig:s-c1} to \ref{fig:s-c5} show the mean ratings after each outcome, and Tables~\ref{tab:s-n1} to \ref{tab:s-n5} the near-miss versus clear-loss comparisons, in each study. In Study 5 the two groups are pooled; Table~2 of the main text reports the groups separately. Figure~\ref{fig:s-confacross} shows mean pre-race confidence in each study.
+
+\newcommand{\condfig}[3]{\begin{figure}[htbp]\caption{Study #1: Ratings by Race Outcome}\label{#2}\includegraphics[width=\linewidth]{figures/#3}\figurenote{Mean ratings for each outcome. Confidence was rated before the race and the remaining ratings after the result. Error bars are 95\% within-subject confidence intervals.}\end{figure}}
+\newcommand{\nmtab}[3]{\begin{table}[htbp]\caption{Study #1: Near Miss Versus Clear Loss}\label{#2}\resizebox{\linewidth}{!}{\input{tables/#3}}\par\smallskip{\small\textit{Note.} Diff. = NM $-$ CL on the 0--100 scale. Paired $t$ tests; BF$_{10}$ = JZS Bayes factor for a difference.}\end{table}}
+\condfig{1}{fig:s-c1}{fig_conditions_s1.pdf}
+\condfig{2}{fig:s-c2}{fig_conditions_s2.pdf}
+\condfig{3}{fig:s-c3}{fig_conditions_s3.pdf}
+\condfig{4}{fig:s-c4}{fig_conditions_s4.pdf}
+\condfig{5 (Both Groups Pooled)}{fig:s-c5}{fig_conditions_s5.pdf}
+
+\begin{figure}[htbp]
+\caption{Mean Pre-Race Confidence by Study and Betting Availability}
+\label{fig:s-confacross}
+\includegraphics[width=.85\linewidth]{figures/fig_confidence_across.pdf}
+\figurenote{Means of participant means, with 95\% between-subject confidence intervals. Studies 1 to 4 are separate samples, whereas in Study 5 participants were randomly assigned to the betting or the no-betting group.}
+\end{figure}
+
+\nmtab{1}{tab:s-n1}{tab_nmcl_s1}
+\nmtab{2}{tab:s-n2}{tab_nmcl_s2}
+\nmtab{3}{tab:s-n3}{tab_nmcl_s3}
+\nmtab{4}{tab:s-n4}{tab_nmcl_s4}
+\nmtab{5 (Both Groups Pooled)}{tab:s-n5}{tab_nmcl_s5}
+
+% ---------------------------------------------------------------------------
+\section{Trajectory of the Near Miss}
+\textit{Study 2.} Figure~\ref{fig:s-traj2} and Table~\ref{tab:s-traj2} show the preregistered trajectory comparisons. The mixed models revealed an effect of trajectory on pleasure, \res{s2-traj-pleased-omni}, but no significant effect on motivation, \res{s2-traj-motivation-omni}, luck, \res{s2-traj-luck-omni}, or confidence, \res{s2-traj-confidence-omni}.
+
+\textit{Studies 3 to 5.} No effect of trajectory was detected on any rating (Table~\ref{tab:s-trajomni}). Given that betting reduced the near-miss effect in Study 5, the Study 2 comparisons were repeated within each Study 5 group (Table~\ref{tab:s-traj5}). In the no-betting group, pleasure after a catch-up near miss was numerically higher than after the other trajectories, as in Study 2, but the differences were about half the size and not significant; in the betting group the differences were close to zero. An exploratory test of the trajectory $\times$ group interaction on near-miss pleasure (\texttt{analysis/analyze\_study6\_trajectory\_interaction.R}) was not significant.
+
+\begin{figure}[htbp]
+\caption{Study 2: Near-Miss Races by Trajectory}
+\label{fig:s-traj2}
+\includegraphics[width=\linewidth]{figures/fig_trajectory_s2.pdf}
+\figurenote{Mean ratings on near-miss races only. Error bars are 95\% within-subject confidence intervals.}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Study 2: Preregistered Trajectory Contrasts on Near-Miss Races}
+\label{tab:s-traj2}
+\resizebox{\linewidth}{!}{\input{tables/tab_traj_s2}}
+\par\smallskip{\small\textit{Note.} Diff. = first minus second trajectory. $p_{\text{Holm}}$ is corrected across the six planned contrasts.}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Effect of Near-Miss Trajectory on Each Rating, Studies 2 to 5}
+\label{tab:s-trajomni}
+\resizebox{\linewidth}{!}{\input{tables/tab_traj_omnibus}}
+\par\smallskip{\small\textit{Note.} Linear mixed models with trajectory as a fixed effect and a random intercept for participants.}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Study 5: Trajectory Contrasts on Near-Miss Races Within Each Group}
+\label{tab:s-traj5}
+\input{tables/supp_traj_s5_groups}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Stakes and the Betting Procedure}
+\textit{Distributions.} In Study 3, the 5\% stake accounted for \res{s3-opt5}\% of bets and the 25\% stake for \res{s3-opt25}\%, whereas the 95\% option was chosen on only \res{s3-opt95}\% of trials. Final balances ranged from \res{s3-balMin} to \res{s3-balMax} points (\textit{Mdn} = \res{s3-balMdn}), and \res{s3-floorN} participants reached the minimum balance at least once. In Study 4, stakes had a mean of \res{s4-stakeM}\% (\textit{SD} = \res{s4-stakeSD}, \textit{Mdn} = \res{s4-stakeMdn}\%), and \res{s4-stakeGE90}\% were for 90\% or more (Figure~\ref{fig:s-bets}).
+
+\textit{Near miss versus clear loss.} Table~\ref{tab:s-nextstake} gives the mean stake after each outcome in Studies 3 and 4, and Table~\ref{tab:s-stakenmcl} the comparison of near misses and clear losses, in proportions and in points, for Studies 3 to 5. In Study 4, the result did not depend on the right-skewed distribution of stakes: a Wilcoxon signed-rank test gave $p \res{s4-bet-wilcox-p}$, and a paired $t$ test on logit-transformed stakes gave \res{s4-bet-logit-stat}. In Study 5, the Wilcoxon test gave \res{s5-bet-wilcox-p}.
+
+\textit{Losses, wins, and the balance.} Table~\ref{tab:s-lw} compares the stakes placed after losses and after wins in proportions and in points, and Figure~\ref{fig:s-pts} shows the stake in points after each outcome. The proportion was higher, and the number of points lower, after a loss. Table~\ref{tab:s-bal} shows that, with the logarithm of the balance in the model, the previous loss had no detectable effect on the proportion staked, also when races played at the 20-point minimum were excluded. At the minimum, where a loss cost nothing, the mean stake was approximately \res{floor-stake}\% of the balance, compared with \res{above-stake}\% above it.
+
+\textit{Outcome sequences and expected value.} Given that the first race was always a win and that the session contained a fixed number of wins, the probability of a win depended on the preceding outcomes (Table~\ref{tab:s-ev}, Figure~\ref{fig:s-pwin}). A constant stake in points produced no net gain over the 10 wins and 10 losses of a session, but a constant proportion of the balance produced a loss, in that staking 25\% on every race would leave \res{prop25-final} of the initial 100 points if the minimum balance were not reached. The bonus increased with the final balance only up to 100 points, the starting balance, and between \res{pct-below-100-min}\% and \res{pct-below-100-max}\% of participants finished below this value (Table~\ref{tab:s-final}).
+
+\begin{figure}[htbp]
+\caption{Distribution of Stakes in Studies 3 and 4}
+\label{fig:s-bets}
+\includegraphics[width=.49\linewidth]{figures/fig_bets_s3.pdf}\hfill\includegraphics[width=.49\linewidth]{figures/fig_bets_s4.pdf}
+\figurenote{Left: Study 3; right: Study 4. Panel A of each shows the distribution of stakes, and panel B the mean stake on the next race by the outcome of the previous race.}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Mean Stake (\% of Balance) on the Race Following Each Outcome, Studies 3 and 4}
+\label{tab:s-nextstake}
+\input{tables/tab_nextstake}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Stake on the Next Race After a Near Miss Minus After a Clear Loss}
+\label{tab:s-stakenmcl}
+\input{tables/supp_stake_nmcl}
+\par\smallskip{\small\textit{Note.} Paired $t$ tests on participant means. Study 5: betting group.}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Stake and Balance After a Loss Minus After a Win}
+\label{tab:s-lw}
+\resizebox{\linewidth}{!}{\input{tables/supp_stake_lossvwin}}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Proportion Staked as a Function of the Previous Loss and the Balance, Studies 3 to 5}
+\label{tab:s-bal}
+\resizebox{\linewidth}{!}{\input{tables/supp_stake_balance}}
+\par\smallskip{\small\textit{Note.} Linear mixed models with race number, study, and a random intercept and previous-loss slope for participants.}
+\end{table}
+
+\begin{figure}[htbp]
+\caption{Stake in Points on the Next Race by the Outcome of the Previous Race}
+\label{fig:s-pts}
+\includegraphics[width=\linewidth]{figures/figS_stake_points.pdf}
+\figurenote{Means with 95\% between-subject confidence intervals. Study 5: betting group.}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Proportion of Races Won by the Number of Consecutive Losses Before the Race, Studies 2 to 5}
+\label{tab:s-ev}
+\input{tables/supp_ev_streak}
+\end{table}
+
+\begin{figure}[htbp]
+\caption{Proportion of Races Won by the Number of Consecutive Losses Before the Race}
+\label{fig:s-pwin}
+\includegraphics[width=.6\linewidth]{figures/figS_pwin_streak.pdf}
+\figurenote{Realized outcome sequences of the analyzed participants of Studies 2 to 5.}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Final Balances and Bonuses}
+\label{tab:s-final}
+\resizebox{\linewidth}{!}{\input{tables/supp_ev_final}}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Sensitivity to Exclusions}
+Most exclusions resulted from failures on the outcome check. Tables~\ref{tab:s-sens1} and \ref{tab:s-sens2} and Figure~\ref{fig:s-sens} repeat the main analyses with these participants retained, keeping all other criteria. The conclusions did not change, except that the motivation difference in Study 4 reached significance. In Study 5 the exclusion rates were similar between groups (Table~\ref{tab:s-excl5}), although similar rates do not by themselves rule out selective exclusion.
+
+\begin{table}[htbp]
+\caption{Near Miss Minus Clear Loss on the Post-Race Ratings, Primary and Lenient Samples}
+\label{tab:s-sens1}
+\resizebox{\linewidth}{!}{\input{tables/supp_sens_ratings}}
+\par\smallskip{\small\textit{Note.} Lenient = participants who failed the outcome check retained. Study 1 had no outcome check.}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Stakes and Study 5 Tests, Primary and Lenient Samples}
+\label{tab:s-sens2}
+\resizebox{\linewidth}{!}{\input{tables/supp_sens_other}}
+\end{table}
+
+\begin{figure}[htbp]
+\caption{Near Miss Minus Clear Loss, Primary and Lenient Samples}
+\label{fig:s-sens}
+\includegraphics[width=\linewidth]{figures/figS_sensitivity.pdf}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Study 5: Exclusions by Group}
+\label{tab:s-excl5}
+\resizebox{\linewidth}{!}{\input{tables/supp_excl_s5}}
+\end{table}
+
+\end{document}

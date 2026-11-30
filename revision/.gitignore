@@ -1,0 +1,14 @@
+# trial-level data and model objects (regenerate with build.sh; public repo)
+output/
+# LaTeX build files
+*.aux
+*.log
+*.bcf
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.run.xml
+*.synctex.gz
+*.bbl
+*.xdv

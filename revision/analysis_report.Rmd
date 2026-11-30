@@ -1,0 +1,238 @@
+---
+title: "Near misses, betting and confidence: additional analyses"
+subtitle: "Exploratory analyses for the revision (Phases 1-3)"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    number_sections: true
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = "center")
+knitr::opts_knit$set(root.dir = "..")
+```
+
+```{r load}
+source("revision/R/helpers.R")
+library(knitr)
+RC <- readRDS("revision/output/results_confidence_primary.rds"); RL <- readRDS("revision/output/results_confidence_lenient.rds")
+RS <- readRDS("revision/output/results_stakes_primary.rds"); RP <- readRDS("revision/output/results_pgsi_primary.rds")
+SEN <- readRDS("revision/output/results_sensitivity.rds"); LK <- readRDS("revision/output/results_link_primary.rds")
+TR <- readRDS("revision/output/results_trajectory_s5_groups.rds")
+k <- function(x, d = 2) kable(x |> mutate(across(where(is.numeric), ~ round(.x, d))))
+```
+
+All analyses in this report are exploratory, apart from the Study 5 confidence test, which was directional and specified in advance. Repository `study6` is paper Study 5. The sample is the one analyzed in the manuscript (the exclusions of `analysis/greyhound_report.Rmd`) unless the "lenient" sample is named, which retains participants who failed the outcome check. Everything here is reproduced by `bash revision/build.sh`.
+
+# Data preparation and validation
+
+The trial-level dataset (`revision/output/trials.rds`) is built by `revision/R/01_build_dataset.R`, which evaluates the loading chunks of the existing report so that the exclusions are identical. Its checks (`revision/output/validation.txt`) confirmed:
+
+- **Outcome counts per participant.** Study 1 had five of each outcome; Studies 2–5 had 4 CW, 6 NW, 6 NM and 4 CL.
+- **Trials.** Every participant had 20 trials, and the first trial was always a win (CW or NW).
+- **No runs of three.** No participant had three identical outcomes in a row.
+- **Confidence was rated before the race, and before the stake.** The other ratings came after the result. This was checked in the task code (`study*-pavlovia/app.js`).
+- **Study 5 assignment.** Groups were assigned by a 1:1 crypto-random draw before consent: 105 betting and 98 no-betting completed sessions.
+- **Stakes.** Points equal round(balance × proportion) on every betting trial.
+- **Rating sliders.** Every slider started at a uniformly random position.
+
+**History variables.** All are computed from the races before race *t*: cumulative NM, CL, NW, CW and wins; the current losing streak; and NMs since the last win. Because the first race is always a win, "NMs since the last win" and "NMs within the current losing streak" are the same variable.
+
+**Built-in identities.** At race *t*, cumulative NM + CL + wins = *t* − 1. So a model with race number and cumulative wins identifies the effect of a near miss *replacing a clear loss*; no model includes all counts with race number. `conf_next` (confidence before race *t*+1) is missing only on race 20.
+
+# Analysis 1: confidence across races (Study 5)
+
+Model: `confidence ~ trial * betting + (1 + trial | participant) + (1 | race)`.
+
+```{r}
+k(RC$a1_contr |> select(contrast, est, lo, hi, p))
+k(RC$a1_first |> select(contrast, n1, n2, diff, lo, hi, p, BF01))
+k(RL$a1_first |> select(contrast, n1, n2, diff, lo, hi, p, BF01) |> mutate(contrast = paste(contrast, "(lenient)")))
+k(RC$a1_compare |> select(model, npar, AIC, Chisq, Df, `Pr(>Chisq)`))
+```
+
+**Interpretation.**
+- **Over the session:** confidence fell in both groups, and the slopes did not differ reliably.
+- **First race:** the group difference was in the expected direction but inconclusive (BF01 ≈ 1.6). It was significant in the lenient sample. So whether the effect is present before any financial consequence is experienced cannot be settled.
+- **Nonlinear trend:** a quadratic trend fits better (mostly a steeper early decline), but it does not change these conclusions.
+
+# Analysis 2: confidence before the next race after each outcome
+
+Unit: transitions *t* → *t*+1, where `outcome` is the outcome of race *t*. Model (Study 5): `conf_next ~ outcome * betting + trial + (1 | participant) + (1 | race)`. This is a different question from the manipulation check, which compares confidence *before* upcoming near misses and clear losses.
+
+```{r}
+k(RC$a2_paired |> select(study, betting_f, n, diff, lo, hi, p, dz, BF10, BF01))
+k(RC$a2_contr |> filter(model == "conf_next") |> select(contrast, est, lo, hi, p))
+k(RC$a2_contr |> filter(model != "conf_next", grepl("NM - CL", contrast)) |> select(model, contrast, est, lo, hi, p))
+k(RC$a2_interaction_pm |> select(contrast, diff, lo, hi, p, BF01))
+k(RC$a2_pooled |> select(contrast, est, lo, hi, p))
+```
+
+**Interpretation.**
+- **Without betting:** confidence was about 2.5–4.6 points higher after a near miss than after a clear loss (Studies 1, 2 and 5-no-betting).
+- **With betting:** there was no such difference in any betting sample (Studies 3, 4 and 5-betting).
+- **Pooled:** the interaction with betting was significant.
+- **Study 5 (randomized):** the interaction was in the same direction but inconclusive (BF01 = 2.6).
+- **Specification:** results were the same when controlling for confidence before race *t*, when modelling the change in confidence, and with a random win slope.
+- **Wins:** confidence after wins was higher than after near misses and clear losses.
+
+# Analysis 3: cumulative near misses
+
+Model (Study 5, races 2–20): `confidence ~ (cum_NM + cum_wins + trial) * betting + (1 | participant) + (1 | race)`. The cum_NM coefficient is the effect of a near miss *replacing a clear loss*.
+
+```{r}
+k(RC$a3_variation)
+k(RC$a3_contr |> select(model, contrast, est, lo, hi, p))
+k(RC$a3_pooled |> select(contrast, est, lo, hi, p))
+k(RL$a3_contr |> filter(model == "linear trial") |> select(contrast, est, lo, hi, p) |> mutate(contrast = paste(contrast, "(lenient)")))
+```
+
+**Interpretation.**
+- **No-betting group:** each near miss in place of a clear loss raised confidence by about 2.7 points (CI 0.3 to 5.1). This held with the previous outcome in the model, with race number as a factor, and with a random race slope.
+- **Betting group:** the estimate was smaller, and the interaction was not significant (p = .23; lenient sample p = .03).
+- **Limit:** this cannot distinguish near misses raising confidence from clear losses lowering it.
+- **Variation available:** the identifying variation in prior near misses is about 0.4–0.8 near misses per race, and smallest at the start and end of the session.
+
+# Analysis 4: does the value of a near miss decline with exposure?
+
+## 4.1 Nonlinear acquisition
+
+```{r}
+k(RC$a41_quad_terms |> select(contrast, est, lo, hi, p)); k(RC$a41_turning)
+k(RC$a41_curve |> select(contrast, k, est, lo, hi))
+```
+
+**Interpretation.** There is no evidence of a diminishing or inverted-U curve. The quadratic terms are positive in both groups, and the turning-point intervals are unbounded within the 0–6 range.
+
+## 4.2–4.3 Near-miss effect as a function of prior near misses
+
+Model: `rating ~ isNM * prior_NM * betting + cum_wins + trial + (1 + isNM | participant) + (1 | race)`, fit on near-miss and clear-loss races only. Prior near misses exclude the current race. The "+ NM x trial" models also let the near-miss effect change with race number.
+
+```{r}
+k(RC$a4_cells)
+k(RC$a4_contr |> filter(model %in% c("S5", "S5 + NM x trial")) |> select(dv, model, contrast, est, lo, hi, p))
+k(RC$a4_contr |> filter(!model %in% c("S5", "S5 + NM x trial")) |> select(dv, model, contrast, est, lo, hi, p))
+```
+
+**Interpretation.**
+- **Motivation and later confidence (Study 5):** the near-miss effect did not change detectably with prior near misses. The intervals were about ±1.5 points per prior near miss.
+- **Pleasure and luck (pooled Studies 2–5):** the near-miss effect shrank by about 1 point per prior near miss. Once the near-miss effect may also change with race number, the estimates become uninformative (±2.5).
+- **Overall:** exposure and time in the session cannot be separated in this design, so this hypothesis is unresolved rather than refuted.
+
+## 4.4 Near misses since the last win
+
+```{r}
+k(RC$a44_dist |> pivot_wider(names_from = nm_since_win, values_from = n, values_fill = 0))
+k(RC$a44_contr |> select(contrast, est, lo, hi, p))
+```
+
+**Interpretation.**
+- **Losing streaks:** each additional loss lowered confidence by about 3–3.6 points, which is positive recency in confidence.
+- **Near misses within a streak:** they partly offset this, but not significantly.
+- **Motivation:** near misses since the last win did not modulate the motivational near-miss effect.
+- **Range of data:** at most 4 near misses occurred without an intervening win, and cells beyond 2 are sparse.
+
+# Analysis 5: stakes and confidence (Studies 3, 4, 5-betting)
+
+```{r}
+k(RS$a5_nmcl |> select(study, contrast, n, diff, lo, hi, p, BF01))
+k(RS$a5_lossvwin |> select(study, contrast, diff, lo, hi, p))
+k(RS$a5_bal_models |> select(model, term, est, lo, hi, p))
+k(RS$a5_floor)
+k(bind_rows(RS$a5_conf |> mutate(study = "pooled"), RS$a5_conf_by_study) |> select(study, term, est, lo, hi, p))
+k(RS$a5_conf_ordbeta)
+k(RS$a5_mediation |> select(model, contrast, est, lo, hi, p))
+```
+
+**Interpretation.**
+- **Third test of near miss vs clear loss (Study 5, betting group):** no difference, though the evidence is weaker (BF01 = 2.4; 6.2 in points).
+- **Larger proportions after losses:** these are a denominator effect. Points are *lower* after losses in all three studies, and with log balance in the model the previous loss has no effect (also above the floor).
+- **At the 20-point floor:** stakes are much larger (around 75% of the balance), where losses cost nothing.
+- **Confidence and stakes:** confidence predicts stakes within participants in every study (+0.24 percentage points per point of confidence; confirmed by the ordered beta model) and between participants in Studies 3 and 5.
+- **Previous-outcome effects:** confidence does not account for them.
+
+**Expected value.** The manuscript's statement that "the expected value of any stake was zero" is not accurate:
+
+```{r}
+k(RS$ev_by_prev); k(RS$ev_by_streak); k(RS$ev_by_trial |> filter(trial %in% c(1, 2, 10, 19, 20))); k(RS$ev_final); k(RS$ev_constant_prop)
+```
+
+- **First race:** always a win.
+- **Win probability:** .54 after a loss and .41 after a win, and up to about .6–.7 after 2–4 losses.
+- **Proportional staking:** with 10 wins and 10 losses, a constant proportion loses money (25% leaves 52 points).
+- **Floor:** losses at the floor cost nothing.
+- **Bonus cap:** the cap is at the starting balance, so betting cannot raise the bonus above its initial value.
+
+# Link between confidence and attenuation (Study 5)
+
+```{r}
+k(LK)
+```
+
+**Interpretation.** Mean confidence relates to the size of the near-miss effect on pleasure and luck. But adjusting for it barely changes the betting effect (pleasure −29.0 → −27.2), so these data do not support a common mechanism.
+
+# Analysis 6: PGSI (Study 5)
+
+```{r}
+k(RP$pgsi_dist); k(RP$pgsi_group_diff |> select(contrast, diff, lo, hi, p, BF10))
+k(bind_rows(RP$conf_x_pgsi, RP$secondary) |> filter(term != "(Intercept)") |> select(analysis, term, est, lo, hi, p, BF10_interaction))
+k(SEN$s5_pgsi_all); k(SEN$s5_pgsi_excluded)
+```
+
+**Interpretation.**
+- **No moderation:** PGSI did not moderate the betting effect on confidence (BF01 ≈ 3.5).
+- **Groups differ:** the randomized groups differ in PGSI (3.0 vs 1.2 among those analyzed; 2.9 vs 1.9 among all completed sessions). PGSI was measured after the task, so this may be a treatment effect on the questionnaire, a chance imbalance, or selection by exclusion: excluded no-betting participants scored higher.
+- **Imbalance works against the effect:** controlling for PGSI does not weaken the confidence effect (−12.6).
+- **Higher-order interactions:** these are underpowered (2 vs 12 participants scoring 8+).
+
+# Sensitivity: outcome-check failures retained
+
+```{r}
+k(bind_rows(SEN$primary$ratings |> mutate(sample = "primary"), SEN$lenient$ratings |> mutate(sample = "lenient")) |> select(sample, study, contrast, n, diff, p, dz, BF10))
+k(bind_rows(SEN$primary$stakes |> mutate(sample = "primary"), SEN$lenient$stakes |> mutate(sample = "lenient")) |> select(sample, study, n, diff, lo, hi, p, BF01))
+k(bind_rows(SEN$primary$conf |> mutate(sample = "primary"), SEN$lenient$conf |> mutate(sample = "lenient")) |> select(sample, n1, n2, diff, p, d, BF10))
+k(bind_rows(SEN$primary$atten |> mutate(sample = "primary"), SEN$lenient$atten |> mutate(sample = "lenient")) |> select(sample, contrast, diff, lo, hi, p))
+k(SEN$s5_excl)
+```
+
+All conclusions hold; Study 4 motivation becomes significant (p = .027, BF10 = 1.4).
+
+# Trajectory within Study 5 groups
+
+```{r}
+k(TR$bf_pleasure); kable(TR$tests |> select(group, n, DV, contrast, diff, dz, p))
+```
+
+# Model diagnostics
+
+```{r}
+k(bind_rows(RC$diagnostics, RS$diagnostics) |> select(model, n_obs, n_pid, singular, converged, zero_var, resid_sd))
+```
+
+- **Convergence:** all models converged.
+- **Singular fits:** these come only from a race variance estimated at zero in the models of confidence, which is rated before the race footage is shown.
+- **Residuals:** residual plots are in `revision/figures/diagnostics_confidence_primary.pdf`. They show the bounds of the 0–100 scale (diagonal bands of residuals at the scale limits) and heavier-than-normal tails, so trial-level p-values near .05 should be read with caution. The main comparisons in the manuscript use participant means, for which this matters less.
+
+# Phase 3: what contributes to the paper
+
+| Finding | Status |
+|---|---|
+| Betting availability lowers confidence (Study 5, preregistered direction) | Supported; robust to exclusions and to PGSI |
+| Lower confidence present on race 1 (before any consequence) | Inconclusive (same direction; BF01 = 1.6) |
+| Confidence declines over the session; slope differs by group | Decline supported; group difference in slope not supported |
+| Betting attenuates the NM effect on pleasure, luck, motivation | Supported (exploratory), robust |
+| NM raises confidence in the next race (vs CL) | Supported without betting (Studies 1, 2, 5); absent with betting |
+| Betting removes that effect | Pooled interaction significant; randomized Study 5 test inconclusive |
+| Cumulative NMs raise confidence | Supported without betting in Study 5 and pooled; cannot separate from CLs lowering confidence |
+| Inverted-U / diminishing acquisition | Not supported |
+| NM effect on motivation declines with prior NMs (or NMs since win) | Not supported; design-limited |
+| NM effect on pleasure/luck declines with prior NMs | Inconclusive (confounded with session time) |
+| NM vs CL on next stake (third test, Study 5) | Null, weak evidence (BF01 = 2.4) |
+| Larger proportion staked after losses = loss chasing | Not supported (denominator effect) |
+| Confidence predicts stakes within participants | Supported |
+| Confidence accounts for the betting attenuation | Not supported |
+| PGSI moderates the betting effect on confidence | Not supported; underpowered; PGSI imbalanced and post-treatment |
