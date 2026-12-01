@@ -353,7 +353,8 @@ put("s5-power-n-cross", pw(d_cross, "one.sided")); put("s5-power-n-d4", pw(.4, "
 # =============================================================================
 # 7. Study 5: bet availability and confidence (between subjects)
 # =============================================================================
-gb <- s6_pm |> group_by(prolificPID, group) |> summarise(conf = mean(confidence), .groups = "drop")
+# mean of each participant's 20 ratings (not of the four outcome means: outcomes occur 4 or 6 times)
+gb <- s6 |> group_by(prolificPID, group) |> summarise(conf = mean(confidence), .groups = "drop")
 gbet <- gb$conf[gb$group == "betting"]; gno <- gb$conf[gb$group == "no_betting"]
 t1 <- t.test(gbet, gno, alternative = "less"); t2 <- t.test(gbet, gno)
 sp5 <- sqrt(((length(gbet) - 1) * var(gbet) + (length(gno) - 1) * var(gno)) / (length(gbet) + length(gno) - 2))
