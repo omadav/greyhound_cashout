@@ -21,7 +21,7 @@
 \begin{document}
 \maketitle
 
-All analyses reported here were run on the trial-level data with the scripts in \texttt{revision/R}, and all numbers are generated from those scripts. Unless otherwise specified, the sample is the one analyzed in the main text. Analyses not described as preregistered are exploratory.
+All analyses reported here were conducted in R on the trial-level data, and all numbers were generated programmatically. Unless otherwise specified, the sample is the one analyzed in the main text. Analyses not described as preregistered are exploratory.
 
 % ---------------------------------------------------------------------------
 \section{PGSI Scores}
@@ -62,7 +62,7 @@ Figures~\ref{fig:s-c1} to \ref{fig:s-c5} show the mean ratings after each outcom
 \section{Trajectory of the Near Miss}
 \textit{Study 2.} Figure~\ref{fig:s-traj2} and Table~\ref{tab:s-traj2} show the preregistered trajectory comparisons. The mixed models revealed an effect of trajectory on pleasure, \res{s2-traj-pleased-omni}, but no significant effect on motivation, \res{s2-traj-motivation-omni}, luck, \res{s2-traj-luck-omni}, or confidence, \res{s2-traj-confidence-omni}.
 
-\textit{Studies 3 to 5.} No effect of trajectory was detected on any rating (Table~\ref{tab:s-trajomni}). Given that betting reduced the near-miss effect in Study 5, the Study 2 comparisons were repeated within each Study 5 group (Table~\ref{tab:s-traj5}). In the no-betting group, pleasure after a catch-up near miss was numerically higher than after the other trajectories, as in Study 2, but the differences were about half the size and not significant; in the betting group the differences were close to zero. An exploratory test of the trajectory $\times$ group interaction on near-miss pleasure (\texttt{analysis/analyze\_study6\_trajectory\_interaction.R}) was not significant.
+\textit{Studies 3 to 5.} No effect of trajectory was detected on any rating (Table~\ref{tab:s-trajomni}). Given that betting reduced the near-miss effect in Study 5, the Study 2 comparisons were repeated within each Study 5 group (Table~\ref{tab:s-traj5}). In the no-betting group, pleasure after a catch-up near miss was numerically higher than after the other trajectories, as in Study 2, but the differences were about half the size and not significant; in the betting group the differences were close to zero. An exploratory test of the trajectory $\times$ group interaction on near-miss pleasure was not significant.
 
 \begin{figure}[htbp]
 \caption{Study 2: Near-Miss Races by Trajectory}
